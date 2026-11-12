@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Color Picker – Camera & Palette</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#F2F3F5;--card:#fff;--ink:#16181D;--mut:#6B7280;--line:#E2E4E9;--acc:#16181D;--accT:#fff;--err:#C62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101216;--card:#1B1E25;--ink:#F1F2F4;--mut:#9AA1AE;--line:#2B2F38;--acc:#F1F2F4;--accT:#101216;--err:#EF9A9A}}
+:root[data-theme="dark"]{--bg:#101216;--card:#1B1E25;--ink:#F1F2F4;--mut:#9AA1AE;--line:#2B2F38;--acc:#F1F2F4;--accT:#101216;--err:#EF9A9A}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:0 14px 104px}
+header{display:flex;align-items:center;gap:8px;padding:12px 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+header h1{flex:1;margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em}
+button,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 14px;cursor:pointer;min-height:40px}
+button.pri{background:var(--acc);color:var(--accT);border-color:var(--acc);font-weight:600}
+button.ic{width:42px;padding:0;display:grid;place-items:center}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3B82F6;outline-offset:2px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.v{display:none}.v.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.hero{height:132px;border-radius:22px;margin-bottom:14px;display:flex;align-items:flex-end;padding:14px;color:#fff;font-weight:800;font-size:22px;background:linear-gradient(90deg,#e53935,#fb8c00,#fdd835,#43a047,#00acc1,#1e66f5,#8e24aa,#ec407a)}
+.hero span{background:rgba(0,0,0,.45);padding:3px 10px;border-radius:10px;font-size:15px;font-weight:600}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px;min-height:132px;border-radius:20px}
+.tile svg{width:34px;height:34px}
+.tile b{font-size:17px}.tile small{color:var(--mut);font-size:13px;line-height:1.3}
+.ad{margin-top:14px;border:1px dashed var(--line);border-radius:12px;text-align:center;color:var(--mut);font-size:12px;padding:12px}
+.stage{position:relative;height:50vh;min-height:260px;background:#000;border-radius:20px;overflow:hidden;touch-action:none}
+.stage video{width:100%;height:100%;object-fit:cover;display:block}
+.ret{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px #000,inset 0 0 0 1.5px #000;pointer-events:none}
+.ret:after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#fff;border-radius:50%;box-shadow:0 0 0 1px #000}
+.loupe{position:absolute;right:10px;top:10px;width:88px;height:88px;border:3px solid #fff;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1.5px #000;pointer-events:none;background:#000}
+.loupe canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+.loupe:after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border:1.5px solid #fff;box-shadow:0 0 0 1px #000}
+.msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;padding:24px;font-size:14px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.bar input[type=range]{flex:1;min-width:120px}
+.sw{height:96px;border-radius:14px;border:1px solid var(--line);display:flex;align-items:flex-end;padding:8px 10px}
+.sw span{background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:2px 8px;font-size:13px}
+.row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.row b{width:42px;color:var(--mut);font-weight:600}.row code{flex:1;font:600 15px ui-monospace,monospace}
+.codes{display:flex;flex-direction:column;margin:8px 0}
+.chips{display:flex;gap:6px;margin:6px 0 12px}
+.chip{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;background:var(--card);padding:0;min-height:0;text-align:center;font:600 11px ui-monospace,monospace}
+.chip i{display:block;height:40px}.chip em{display:block;padding:4px 0;font-style:normal}
+h3{margin:12px 0 2px;font-size:14px;font-weight:600}
+.sch{font-size:13px;color:var(--mut);margin-top:10px}
+input[type=text]{font:inherit;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input.bad{border-color:var(--err)}.err{color:var(--err);font-size:13px;min-height:18px}
+.rg{display:grid;grid-template-columns:18px 1fr 38px;gap:8px;align-items:center;margin:4px 0}
+input[type=range]{width:100%;accent-color:var(--acc)}
+#wheel{width:100%;max-width:240px;aspect-ratio:1;display:block;margin:0 auto 8px;border-radius:50%;touch-action:none;cursor:crosshair}
+.scroll{max-height:52vh;overflow:auto;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.dot{position:absolute;width:22px;height:22px;margin:-11px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px #000;pointer-events:none;display:none}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1}.tabs button.on{background:var(--acc);color:var(--accT)}
+.li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.li i{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);flex:none}
+.li div{flex:1;min-width:0}.li small{color:var(--mut);display:block}
+.set{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+select{font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.note{color:var(--mut);font-size:13px}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--acc);color:var(--accT);padding:9px 18px;border-radius:20px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#toast.on{opacity:1}
+.cmp{display:flex;gap:10px;align-items:center;margin:6px 0}.pv{padding:10px 16px;border-radius:12px;font-weight:800;font-size:20px;border:1px solid var(--line)}pre{margin:6px 0 0;padding:10px;border-radius:12px;background:var(--bg);font:600 13px ui-monospace,monospace;white-space:pre-wrap;word-break:break-all}#nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:10}#nav button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;font-size:12px;padding:6px 4px;border-radius:14px}#nav button.on{background:var(--bg);font-weight:800}.lock{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.6);color:#FACC15;border-radius:12px;padding:6px 10px;font-weight:600}.lock svg{width:18px;height:18px}.ret.on{border-color:#FACC15}</style>
+</head>
+<body>
+<main>
+<header>
+<button class="ic" id="back" aria-label="Back" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<h1 id="ttl">Color Picker</h1>
+<button class="ic" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button>
+</header>
+
+<section class="v" id="v-home">
+<div class="hero" id="hero"><span data-i="heroTag"></span></div>
+<div class="tiles">
+<button class="tile" data-go="camera"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-2.5h5L16 7"/></svg><b data-i="t_camera"></b><small data-i="d_camera"></small></button>
+<button class="tile" data-go="photo"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><b data-i="t_photo"></b><small data-i="d_photo"></small></button>
+<button class="tile" data-go="studio"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><b data-i="t_studio"></b><small data-i="d_studio"></small></button>
+<button class="tile" data-go="saved"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg><b data-i="t_saved"></b><small data-i="d_saved"></small></button>
+</div>
+<div class="ad" data-i="ad"></div>
+</section>
+
+<section class="v" id="v-camera">
+<div class="stage" id="stage"><video id="vid" playsinline muted autoplay></video><div class="ret" id="ret"></div><div class="lock" id="lock" hidden><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span data-i="lockd"></span></div><div class="loupe"><canvas id="loupe" width="11" height="11"></canvas></div><div class="msg" id="camMsg" hidden></div></div>
+<div class="bar"><button class="pri" id="hold"></button><button id="torch" hidden></button><label id="zoomW" hidden style="display:none;flex:1;align-items:center;gap:8px"><span data-i="zoom"></span><input type="range" id="zoom"></label></div>
+<div class="bar"><button id="camPal"></button></div>
+<div id="pal-camera"></div>
+<div id="slot-camera"></div>
+</section>
+
+<section class="v" id="v-photo">
+<div class="bar"><label class="btn pri" for="file" style="display:inline-flex;align-items:center" data-i="choose"></label><input type="file" id="file" accept="image/*" hidden>
+<button id="zo" aria-label="Zoom out">−</button><input type="range" id="pz" min="1" max="6" step=".1" value="1" style="flex:1;min-width:80px"><button id="zi" aria-label="Zoom in">+</button></div>
+<div class="note" id="phHint" data-i="tapHint"></div>
+<div class="scroll" id="ph" hidden><div id="pw" style="position:relative;width:100%"><canvas id="pc" style="width:100%;display:block;cursor:crosshair"></canvas><i class="dot" id="pm"></i></div></div>
+<div class="bar"><button id="phPal" disabled></button></div>
+<div id="pal-photo"></div>
+<div id="slot-photo"></div>
+</section>
+
+<section class="v" id="v-studio">
+<div class="card"><canvas id="wheel" width="240" height="240"></canvas>
+<div class="rg"><span>V</span><input type="range" id="sv" min="0" max="100"><span id="svn"></span></div>
+<div class="rg"><span style="color:#d33">R</span><input type="range" id="sr" min="0" max="255"><span id="srn"></span></div>
+<div class="rg"><span style="color:#2a2">G</span><input type="range" id="sg" min="0" max="255"><span id="sgn"></span></div>
+<div class="rg"><span style="color:#36e">B</span><input type="range" id="sb" min="0" max="255"><span id="sbn"></span></div>
+<input type="text" id="hexIn" maxlength="7" autocomplete="off" aria-label="HEX" placeholder="#FF5733"><div class="err" id="hexErr"></div></div>
+<div id="slot-studio"></div>
+</section>
+
+<section class="v" id="v-saved">
+<div class="tabs"><button data-tab="fav"></button><button data-tab="hist"></button><button data-tab="pals"></button></div>
+<div id="slot-saved"></div>
+<div class="card" id="list"></div>
+</section>
+
+<section class="v" id="v-prefs">
+<div class="card">
+<div class="set"><span data-i="s_lang"></span><select id="cLang"><option value="en">English</option><option value="ja">日本語</option></select></div>
+<div class="set"><span data-i="s_theme"></span><select id="cTheme"><option value="system" data-i="sys"></option><option value="light" data-i="lt"></option><option value="dark" data-i="dk"></option></select></div>
+<div class="set"><span data-i="s_fmt"></span><select id="cFmt"><option value="hex">HEX</option><option value="rgb">RGB</option><option value="hsl">HSL</option><option value="hsv">HSV</option><option value="cmyk">CMYK</option></select></div>
+<div class="set"><span data-i="s_auto"></span><input type="checkbox" id="cAuto" style="width:24px;height:24px"></div><div class="note" data-i="autoD" style="padding:6px 0"></div>
+<div class="set"><span data-i="s_clear"></span><button id="clr" data-i="del"></button></div>
+<div class="set"><span data-i="exData"></span><button id="exB" data-i="copy"></button></div>
+<textarea id="imTa" rows="3" aria-label="Import data" style="width:100%;font:inherit;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px;margin-top:8px"></textarea>
+<div class="set"><span data-i="imData"></span><button id="imB" data-i="imGo"></button></div>
+<div class="set"><span data-i="reset"></span><button id="rst" data-i="rstB"></button></div>
+<div class="set"><span data-i="s_share"></span><button id="shApp" data-i="share"></button></div>
+<div class="set"><span data-i="s_priv"></span><span class="note" data-i="privTxt" style="max-width:55%"></span></div>
+</div>
+<div class="card"><b data-i="s_about"></b><p class="note" data-i="aboutTxt"></p><p class="note" data-i="limits"></p></div>
+</section>
+
+<div id="panel" hidden>
+<div class="card" style="margin-top:12px">
+<div class="sw" id="sw"><span id="nm"></span></div>
+<div class="codes" id="codes"></div>
+<input type="text" id="nmIn" maxlength="30" autocomplete="off">
+<div class="bar"><button class="pri" id="save"></button><button id="del" hidden></button></div>
+<div class="sch" id="schAcc"></div><div id="sch"></div>
+<h3 data-i="simT"></h3><div id="sim"></div>
+<h3 data-i="ctr"></h3><div class="bar"><span class="note" data-i="ctr2"></span><input type="text" id="cb2" value="#FFFFFF" maxlength="7" style="flex:1" aria-label="Contrast color"></div><div id="ctrOut"></div>
+<h3 data-i="expT"></h3><div class="bar"><select id="xf"><option value="css">CSS</option><option value="xml">Android XML</option><option value="kt">Kotlin (Compose)</option><option value="swift">Swift</option><option value="json">JSON</option><option value="tw">Tailwind</option></select><button id="xc" data-i="copy"></button></div><pre id="xo"></pre>
+</div>
+</div>
+</main>
+<nav id="nav" hidden>
+<button data-go="camera"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-2.5h5L16 7"/></svg><span data-i="n1"></span></button>
+<button data-go="photo"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span data-i="n2"></span></button>
+<button data-go="studio"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span data-i="n3"></span></button>
+<button data-go="saved"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg><span data-i="n4"></span></button>
+</nav>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const T={en:{heroTag:"Pick any color",t_camera:"Camera Picker",d_camera:"Check a color with your camera",t_photo:"Photo Picker",d_photo:"Pick colors from a photo",t_studio:"Color Studio",d_studio:"Create colors and schemes",t_saved:"Saved Colors",d_saved:"Favorites, history, palettes",ad:"Test banner ad (AdMob placeholder)",hold:"Hold color",release:"Release",torch:"Light",zoom:"Zoom",pal:"Make palette",savePal:"Save palette",shareImg:"Share image",choose:"Choose photo",tapHint:"Choose a photo, then tap it to pick a color.",copy:"Copy",copied:"Copied!",save:"Save",update:"Update",del:"Delete",saved:"Saved",nameOpt:"Name (optional)",approx:"≈ Nearest common name",comp:"Complementary",ana:"Analogous",tri:"Triadic",mono:"Monochromatic",fav:"Favorites",hist:"History",pals:"Palettes",empty:"Nothing here yet.",camErr:"Camera unavailable. Check permission or use Photo Picker / Color Studio instead.",camNo:"This browser can’t access a camera here.",badHex:"Invalid HEX. Use 3 or 6 digits, e.g. #FF5733",s_lang:"Language",s_theme:"Theme",s_fmt:"Preferred code",s_clear:"Clear history",s_share:"Share app",s_priv:"Privacy policy",s_about:"About",sys:"System",lt:"Light",dk:"Dark",privTxt:"Images and colors stay on your device. Nothing is uploaded.",aboutTxt:"Color Picker – Camera & Palette. Values depend on lighting, white balance and device; not a calibrated colorimeter. Color names are approximate.",limits:"Web prototype limits: no CameraX, no real AdMob, zoom/light only where the browser supports them, photo zoom by slider, sharing depends on browser.",cleared:"History cleared",noShare:"Sharing isn’t available here",title:"Color Picker",settings:"Settings",pick:"Pick",palName:"Palette",ctr:"Contrast check",ctr2:"Other color",simT:"Color-blind preview (approximate)",expT:"Export",big:"large text",norm:"text",pass:"Pass",fail:"Fail",s1:"Protanopia",s2:"Deuteranopia",s3:"Tritanopia",s4:"Monochrome",lockd:"Locked",s_auto:"Auto-save",autoD:"When on, captured colors are saved to Favorites automatically.",exData:"Export data (copies as text)",imData:"Import data (paste above)",imGo:"Import",imOk:"Imported",imBad:"Invalid data",reset:"Reset settings",rstB:"Reset",rstD:"Settings reset",n1:"Camera",n2:"Photo",n3:"Studio",n4:"Saved"},
+ja:{heroTag:"色を調べよう",t_camera:"カメラピッカー",d_camera:"カメラで色を調べる",t_photo:"フォトピッカー",d_photo:"写真から色を調べる",t_studio:"カラースタジオ",d_studio:"色を作る・配色する",t_saved:"保存した色",d_saved:"お気に入り・履歴・パレット",ad:"テストバナー広告（AdMobの仮表示）",hold:"色を固定",release:"固定解除",torch:"ライト",zoom:"ズーム",pal:"パレット生成",savePal:"パレットを保存",shareImg:"画像で共有",choose:"写真を選ぶ",tapHint:"写真を選んで、タップすると色を取得します。",copy:"コピー",copied:"コピーしました",save:"保存",update:"更新",del:"削除",saved:"保存しました",nameOpt:"名前（任意）",approx:"≈ 近い一般的な色名",comp:"補色",ana:"類似色",tri:"三角配色",mono:"同系色",fav:"お気に入り",hist:"履歴",pals:"パレット",empty:"まだありません。",camErr:"カメラを使えません。権限を確認するか、フォト/カラースタジオをご利用ください。",camNo:"このブラウザーではカメラを使えません。",badHex:"HEXが正しくありません。3桁または6桁で入力（例：#FF5733）",s_lang:"言語",s_theme:"テーマ",s_fmt:"優先表示形式",s_clear:"履歴の削除",s_share:"アプリ共有",s_priv:"プライバシーポリシー",s_about:"アプリ情報",sys:"端末設定に連動",lt:"ライト",dk:"ダーク",privTxt:"画像と色は端末内だけで処理され、送信されません。",aboutTxt:"カラーピッカー。取得値は照明・ホワイトバランス・端末性能で変わり、測色器の精度は保証しません。色名は近似です。",limits:"Web試作品の制限：CameraXなし、AdMobは仮表示、ズーム/ライトは対応ブラウザーのみ、写真はスライダーで拡大、共有はブラウザー依存。",cleared:"履歴を削除しました",noShare:"この環境では共有できません",title:"カラーピッカー",settings:"設定",pick:"取得",palName:"パレット",ctr:"コントラスト比",ctr2:"比較する色",simT:"色覚シミュレーション（近似）",expT:"エクスポート",big:"大きい文字",norm:"通常文字",pass:"合格",fail:"不合格",s1:"P型（赤）",s2:"D型（緑）",s3:"T型（青）",s4:"モノクロ",lockd:"固定中",s_auto:"自動保存",autoD:"オンにすると、取得した色が自動でお気に入りに保存されます。",exData:"データをエクスポート（テキストでコピー）",imData:"データをインポート（上に貼り付け）",imGo:"インポート",imOk:"インポートしました",imBad:"データが正しくありません",reset:"設定をリセット",rstB:"リセット",rstD:"設定をリセットしました",n1:"カメラ",n2:"画像",n3:"スタジオ",n4:"保存"}};
+const S={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let cfg=Object.assign({lang:(navigator.language||"en").startsWith("ja")?"ja":"en",theme:"system",fmt:"hex"},S.get("cfg",{}));
+let fav=S.get("fav",[]),hist=S.get("hist",[]),pals=S.get("pals",[]);
+const t=k=>T[cfg.lang][k]||k;
+const NAMES=[["Red","赤","E53935"],["Orange","オレンジ","FB8C00"],["Yellow","黄色","FDD835"],["Lime","ライム","C0CA33"],["Green","緑","43A047"],["Olive Green","オリーブグリーン","808000"],["Teal","ティール","00897B"],["Cyan","シアン","00BCD4"],["Sky Blue","スカイブルー","87CEEB"],["Blue","青","1E66F5"],["Navy Blue","ネイビーブルー","1F2A5C"],["Purple","紫","8E24AA"],["Lavender","ラベンダー","B39DDB"],["Pink","ピンク","F48FB1"],["Hot Pink","ホットピンク","EC407A"],["Magenta","マゼンタ","D500F9"],["Brown","茶色","6D4C41"],["Beige","ベージュ","E8D8B8"],["Tan","タン","C8A37A"],["Maroon","えんじ","800000"],["Coral","コーラル","FF7F6E"],["Salmon","サーモン","FA8072"],["Gold","ゴールド","D4AF37"],["Mint","ミント","98E6C0"],["Turquoise","ターコイズ","30D5C8"],["Indigo","インディゴ","3F51B5"],["Ivory","アイボリー","FFFFF0"],["White","白","FFFFFF"],["Light Gray","ライトグレー","CFD2D6"],["Gray","グレー","808080"],["Dark Gray","ダークグレー","404040"],["Black","黒","000000"]].map(n=>({en:n[0],ja:n[1],lab:lab(h2r(n[2]))}));
+/* ---- color math ---- */
+function h2r(h){h=h.replace("#","");if(h.length==3)h=[...h].map(c=>c+c).join("");return[0,2,4].map(i=>parseInt(h.substr(i,2),16))}
+const r2h=c=>"#"+c.map(v=>Math.round(v).toString(16).padStart(2,"0")).join("").toUpperCase();
+function lab([r,g,b]){const f=v=>{v/=255;return v>.04045?Math.pow((v+.055)/1.055,2.4):v/12.92};const R=f(r),G=f(g),B=f(b);const X=(R*.4124+G*.3576+B*.1805)/.95047,Y=R*.2126+G*.7152+B*.0722,Z=(R*.0193+G*.1192+B*.9505)/1.08883;const q=v=>v>.008856?Math.cbrt(v):7.787*v+16/116;return[116*q(Y)-16,500*(q(X)-q(Y)),200*(q(Y)-q(Z))]}
+function r2hsl([r,g,b]){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));h=M==r?((g-b)/d)%6:M==g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,s*100,l*100]}
+function hsl2r(h,s,l){h=((h%360)+360)%360;s/=100;l/=100;const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;const[a,b,d]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return[a+m,b+m,d+m].map(v=>Math.round(v*255))}
+function r2hsv([r,g,b]){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;if(d){h=M==r?((g-b)/d)%6:M==g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,M?d/M*100:0,M*100]}
+function hsv2r(h,s,v){s/=100;v/=100;const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;const[a,b,d]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return[a+m,b+m,d+m].map(v=>Math.round(v*255))}
+function nearest(c){const l=lab(c);let b=null,bd=1e9;for(const n of NAMES){const d=(n.lab[0]-l[0])**2+(n.lab[1]-l[1])**2+(n.lab[2]-l[2])**2;if(d<bd){bd=d;b=n}}return b[cfg.lang]}
+const ink=c=>(c[0]*.299+c[1]*.587+c[2]*.114)>150?"#000":"#fff";
+/* ---- state / ui ---- */
+let cur=[255,87,51],editId=null,lastUpd=0;
+const toast=m=>{const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1300)};
+async function copy(v){let ok=false;try{await navigator.clipboard.writeText(v);ok=true}catch(e){try{const a=document.createElement("textarea");a.value=v;document.body.appendChild(a);a.select();ok=document.execCommand("copy");a.remove()}catch(e2){}}toast(ok?t("copied"):v)}
+document.addEventListener("click",e=>{const c=e.target.closest("[data-copy]");if(c)copy(c.dataset.copy)});
+const chips=a=>'<div class="chips">'+a.map(h=>`<button class="chip" data-copy="${h}" aria-label="${h}"><i style="background:${h}"></i><em>${h}</em></button>`).join("")+"</div>";
+function codes(c){const hl=r2hsl(c).map(Math.round),hv=r2hsv(c).map(Math.round);return{hex:r2h(c),rgb:c.join(", "),hsl:`${hl[0]}, ${hl[1]}%, ${hl[2]}%`,hsv:`${hv[0]}, ${hv[1]}%, ${hv[2]}%`,cmyk:cmyk(c).join(", ")}}
+function upd(force){const n=performance.now();if(!force&&n-lastUpd<90)return;lastUpd=n;const C=codes(cur);$("#sw").style.background=C.hex;$("#nm").textContent=t("approx")+": "+nearest(cur);$("#nm").style.cssText="";
+const order=[cfg.fmt,...["hex","rgb","hsl","hsv","cmyk"].filter(k=>k!=cfg.fmt)];
+$("#codes").innerHTML=order.map(k=>`<div class="row"><b>${k.toUpperCase()}</b><code>${C[k]}</code><button data-copy="${C[k]}">${t("copy")}</button></div>`).join("");
+const[h,s,l]=r2hsl(cur),H=x=>r2h(hsl2r(x,s,l));
+$("#sch").innerHTML=[["comp",[H(h+180)]],["ana",[H(h-30),C.hex,H(h+30)]],["tri",[C.hex,H(h+120),H(h+240)]],["mono",[20,35,50,65,80].map(L=>r2h(hsl2r(h,s,L)))]].map(([k,a])=>`<h3>${t(k)}</h3>`+chips(a)).join("");
+$("#save").textContent=editId?t("update"):t("save");$("#del").hidden=!editId;ext();}
+function setColor(c,f){cur=c.map(v=>Math.max(0,Math.min(255,Math.round(v))));upd(f)}
+function pushHist(){const h=r2h(cur);hist=[h,...hist.filter(x=>x!=h)].slice(0,50);S.set("hist",hist);if(cfg.auto&&!fav.some(f=>f.hex==h)){fav.unshift({id:Date.now(),hex:h,name:""});S.set("fav",fav)}}
+$("#save").onclick=()=>{const nm=$("#nmIn").value.trim(),hex=r2h(cur);if(editId){const f=fav.find(x=>x.id==editId);if(f){f.hex=hex;f.name=nm}}else fav.unshift({id:Date.now(),hex,name:nm});S.set("fav",fav);pushHist();toast(t("saved"));if(view=="saved")renderList()};
+$("#del").onclick=()=>{fav=fav.filter(x=>x.id!=editId);S.set("fav",fav);editId=null;$("#nmIn").value="";upd(true);renderList()};
+/* ---- contrast / color-blind / export ---- */
+const lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const MX={s1:[[.152286,1.052583,-.204868],[.114503,.786281,.099216],[-.003882,-.048116,1.051998]],s2:[[.367322,.860646,-.227968],[.280085,.672501,.047413],[-.01182,.04294,.968881]],s3:[[1.255528,-.076749,-.178779],[-.078411,.930809,.147602],[.004733,.691367,.3039]]};
+function sim(c,k){const l=c.map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)});let o;if(k=="s4"){const y=.2126*l[0]+.7152*l[1]+.0722*l[2];o=[y,y,y]}else o=MX[k].map(r=>r[0]*l[0]+r[1]*l[1]+r[2]*l[2]);return o.map(v=>{v=Math.max(0,Math.min(1,v));return 255*(v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055)})}
+function expo(c){const h=r2h(c),[r,g,b]=c,hl=r2hsl(c).map(Math.round);return{css:`color: ${h};\nbackground: rgb(${r}, ${g}, ${b});`,xml:`<color name="color_${h.slice(1).toLowerCase()}">${h}</color>`,kt:`Color(0xFF${h.slice(1)})`,swift:`UIColor(red: ${(r/255).toFixed(3)}, green: ${(g/255).toFixed(3)}, blue: ${(b/255).toFixed(3)}, alpha: 1)`,json:JSON.stringify({hex:h,rgb:{r,g,b},hsl:{h:hl[0],s:hl[1],l:hl[2]}}),tw:`bg-[${h}] text-[${h}]`}}
+function ext(){$("#sim").innerHTML='<div class="chips">'+["s1","s2","s3","s4"].map(k=>{const h=r2h(sim(cur,k));return`<button class="chip" data-copy="${h}"><i style="background:${h}"></i><em>${t(k)}<br>${h}</em></button>`}).join("")+"</div>";
+const v=$("#cb2").value.trim(),ok=/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v);$("#cb2").classList.toggle("bad",!ok&&v!=="");const o=ok?h2r(v):[255,255,255],r=ratio(cur,o);
+$("#ctrOut").innerHTML=`<div class="cmp"><div class="pv" style="background:${r2h(cur)};color:${r2h(o)}">Aa あ</div><b>${r.toFixed(2)} : 1</b></div>`+[["AA "+t("norm"),4.5],["AA "+t("big"),3],["AAA "+t("norm"),7]].map(([l,n])=>`<div class="note">${l}: ${r>=n?t("pass"):t("fail")}</div>`).join("");
+const x=expo(cur)[$("#xf").value];$("#xo").textContent=x;$("#xc").dataset.copy=x}
+$("#cb2").oninput=ext;$("#xf").onchange=ext;
+function cmyk(c){const r=c[0]/255,g=c[1]/255,b=c[2]/255,k=1-Math.max(r,g,b);if(k>=1)return[0,0,0,100];return[(1-r-k)/(1-k),(1-g-k)/(1-k),(1-b-k)/(1-k),k].map(v=>Math.round(v*100))}
+$("#cAuto").onchange=e=>{cfg.auto=e.target.checked;sv()};
+$("#exB").onclick=()=>copy(JSON.stringify({fav,hist,pals,cfg}));
+$("#imB").onclick=()=>{try{const d=JSON.parse($("#imTa").value),hx=/^#[0-9a-f]{6}$/i;if(!Array.isArray(d.fav)&&!Array.isArray(d.hist)&&!Array.isArray(d.pals))throw 0;
+if(Array.isArray(d.fav))fav=d.fav.filter(f=>f&&hx.test(f.hex)).map(f=>({id:f.id||Date.now()+Math.random(),hex:f.hex.toUpperCase(),name:String(f.name||"").slice(0,30)}));
+if(Array.isArray(d.hist))hist=d.hist.filter(h=>hx.test(h)).slice(0,50);
+if(Array.isArray(d.pals))pals=d.pals.filter(p=>p&&Array.isArray(p.colors)&&p.colors.every(h=>hx.test(h))).map(p=>({id:p.id||Date.now()+Math.random(),colors:p.colors}));
+S.set("fav",fav);S.set("hist",hist);S.set("pals",pals);toast(t("imOk"))}catch(e){toast(t("imBad"))}};
+$("#rst").onclick=()=>{cfg={lang:cfg.lang,theme:"system",fmt:"hex",auto:false};sv();applyTheme();applyLang();toast(t("rstD"))};
+/* ---- i18n / theme ---- */
+function applyLang(){document.documentElement.lang=cfg.lang;$$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));$("#nmIn").placeholder=t("nameOpt");$("#gear").setAttribute("aria-label",t("settings"));$("#hold").textContent=t(held?"release":"hold");$("#torch").textContent=t("torch");$("#camPal").textContent=t("pal");$("#phPal").textContent=t("pal");$$("[data-tab]").forEach(b=>b.textContent=t(b.dataset.tab));$("#cLang").value=cfg.lang;$("#cTheme").value=cfg.theme;$("#cFmt").value=cfg.fmt;$("#cAuto").checked=!!cfg.auto;$("#imTa").placeholder=t("imData");setTitle();upd(true);if(view=="saved")renderList()}
+function applyTheme(){cfg.theme=="system"?document.documentElement.removeAttribute("data-theme"):document.documentElement.setAttribute("data-theme",cfg.theme)}
+const sv=()=>S.set("cfg",cfg);
+$("#cLang").onchange=e=>{cfg.lang=e.target.value;sv();applyLang()};$("#cTheme").onchange=e=>{cfg.theme=e.target.value;sv();applyTheme()};$("#cFmt").onchange=e=>{cfg.fmt=e.target.value;sv();upd(true)};
+$("#clr").onclick=()=>{hist=[];S.set("hist",hist);toast(t("cleared"))};
+$("#shApp").onclick=async()=>{try{await navigator.share({title:"Color Picker – Camera & Palette",url:location.href})}catch(e){copy(location.href)}};
+/* ---- navigation ---- */
+let view="home";
+const titles={home:"title",camera:"t_camera",photo:"t_photo",studio:"t_studio",saved:"t_saved",prefs:"settings"};
+function setTitle(){$("#ttl").textContent=t(titles[view])}
+function route(){let v=(location.hash||"#home").slice(1);if(!titles[v])v="home";if(view=="camera"&&v!="camera")stopCam();view=v;$$(".v").forEach(s=>s.classList.toggle("on",s.id=="v-"+v));$("#back").hidden=v=="home";$("#nav").hidden=v=="home";$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.go==v));const slot=$("#slot-"+v);$("#panel").hidden=!slot;if(slot){slot.appendChild($("#panel"));if(v!="saved"){editId=null;$("#nmIn").value=""}}setTitle();upd(true);if(v=="camera")startCam();if(v=="studio")syncStudio();if(v=="saved")renderList();if(v=="home")heroUpd();window.scrollTo(0,0)}
+function heroUpd(){const h=hist[0],e=$("#hero");e.style.background=h||"";e.style.color=h?ink(h2r(h)):"#fff"}
+$$("[data-go]").forEach(b=>b.onclick=()=>location.hash=b.dataset.go);$("#gear").onclick=()=>location.hash="prefs";$("#back").onclick=()=>{location.hash="home"};
+addEventListener("hashchange",route);
+/* ---- camera ---- */
+let stream=null,track=null,held=false,pt=null,raf=0;
+const vid=$("#vid"),stage=$("#stage");
+function camMsg(m){const e=$("#camMsg");e.hidden=!m;e.textContent=m||""}
+async function startCam(){held=false;$("#hold").textContent=t("hold");$("#lock").hidden=true;$("#ret").classList.remove("on");camMsg("");if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camMsg(t("camNo"));return}
+try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});if(view!="camera"){stopCam();return}vid.srcObject=stream;track=stream.getVideoTracks()[0];const caps=track.getCapabilities?track.getCapabilities():{};$("#torch").hidden=!caps.torch;const z=$("#zoom");if(caps.zoom){z.min=caps.zoom.min;z.max=caps.zoom.max;z.step=caps.zoom.step||.1;z.value=caps.zoom.min;$("#zoomW").style.display="flex"}else $("#zoomW").style.display="none";loop()}catch(e){camMsg(t("camErr"))}}
+function stopCam(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(x=>x.stop());stream=track=null;vid.srcObject=null}
+$("#zoom").oninput=e=>{try{track.applyConstraints({advanced:[{zoom:+e.target.value}]})}catch(x){}};
+let tOn=false;$("#torch").onclick=()=>{tOn=!tOn;try{track.applyConstraints({advanced:[{torch:tOn}]})}catch(x){}};
+stage.addEventListener("pointerdown",e=>{const r=stage.getBoundingClientRect();pt={x:e.clientX-r.left,y:e.clientY-r.top};sample()});
+function sample(){if(!vid.videoWidth)return;const r=stage.getBoundingClientRect(),px=pt?pt.x:r.width/2,py=pt?pt.y:r.height/2;
+const s=Math.max(r.width/vid.videoWidth,r.height/vid.videoHeight),vx=(px+(vid.videoWidth*s-r.width)/2)/s,vy=(py+(vid.videoHeight*s-r.height)/2)/s;
+const rt=$("#ret");rt.style.left=px+"px";rt.style.top=py+"px";
+const cv=$("#loupe"),x=cv.getContext("2d",{willReadFrequently:true});x.imageSmoothingEnabled=false;x.clearRect(0,0,11,11);x.drawImage(vid,vx-5.5,vy-5.5,11,11,0,0,11,11);
+const d=x.getImageData(4,4,3,3).data;let a=[0,0,0];for(let i=0;i<9;i++){a[0]+=d[i*4];a[1]+=d[i*4+1];a[2]+=d[i*4+2]}setColor(a.map(v=>v/9),held)}
+function loop(){if(!held)sample();raf=requestAnimationFrame(loop)}
+$("#hold").onclick=()=>{if(!stream)return;held=!held;held?vid.pause():vid.play();$("#hold").textContent=t(held?"release":"hold");$("#lock").hidden=!held;$("#ret").classList.toggle("on",held);if(held){sample();pushHist()}};
+/* ---- palette extraction (k-means on real pixels) ---- */
+function extract(src){const s=48,c=document.createElement("canvas");c.width=c.height=s;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(src,0,0,s,s);const d=x.getImageData(0,0,s,s).data,P=[];for(let i=0;i<d.length;i+=4)P.push([d[i],d[i+1],d[i+2]]);
+const D=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;let C=[P[0]];while(C.length<5){let b=P[0],bd=-1;for(const p of P){const m=Math.min(...C.map(q=>D(p,q)));if(m>bd){bd=m;b=p}}if(bd<=0)break;C.push(b)}
+let cnt=[];for(let it=0;it<8;it++){const sum=C.map(()=>[0,0,0,0]);for(const p of P){let k=0,bd=1e9;C.forEach((q,i)=>{const dd=D(p,q);if(dd<bd){bd=dd;k=i}});const z=sum[k];z[0]+=p[0];z[1]+=p[1];z[2]+=p[2];z[3]++}cnt=sum.map(z=>z[3]);C=C.map((q,i)=>sum[i][3]?[sum[i][0]/sum[i][3],sum[i][1]/sum[i][3],sum[i][2]/sum[i][3]]:q)}
+return C.map((q,i)=>({c:q,n:cnt[i]})).sort((a,b)=>b.n-a.n).map(o=>r2h(o.c))}
+let lastPal=[];
+function showPal(id,a){lastPal=a;$("#"+id).innerHTML='<div class="card">'+chips(a)+`<div class="bar"><button class="pri" id="sp">${t("savePal")}</button><button id="shp">${t("shareImg")}</button></div></div>`;
+$("#sp").onclick=()=>{pals.unshift({id:Date.now(),colors:a});S.set("pals",pals);toast(t("saved"))};
+$("#shp").onclick=()=>{const c=document.createElement("canvas");c.width=600;c.height=160;const x=c.getContext("2d");a.forEach((h,i)=>{x.fillStyle=h;x.fillRect(i*600/a.length,0,600/a.length,160);x.fillStyle=ink(h2r(h));x.font="600 18px monospace";x.textAlign="center";x.fillText(h,(i+.5)*600/a.length,146)});
+c.toBlob(async b=>{try{const f=new File([b],"palette.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else toast(t("noShare"))}catch(e){toast(t("noShare"))}})}}
+$("#camPal").onclick=()=>{if(vid.videoWidth)showPal("pal-camera",extract(vid));else toast(t("camErr"))};
+/* ---- photo ---- */
+const pc=$("#pc");let hasImg=false;
+$("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{pc.width=im.naturalWidth;pc.height=im.naturalHeight;pc.getContext("2d",{willReadFrequently:true}).drawImage(im,0,0);URL.revokeObjectURL(im.src);hasImg=true;$("#ph").hidden=false;$("#phPal").disabled=false;$("#pm").style.display="none";$("#pz").value=1;$("#pw").style.width="100%"};im.src=URL.createObjectURL(f)};
+pc.addEventListener("click",e=>{if(!hasImg)return;const r=pc.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;const x=Math.min(pc.width-1,Math.max(0,Math.floor(fx*pc.width))),y=Math.min(pc.height-1,Math.max(0,Math.floor(fy*pc.height)));const d=pc.getContext("2d").getImageData(x,y,1,1).data;const m=$("#pm");m.style.display="block";m.style.left=fx*100+"%";m.style.top=fy*100+"%";setColor([d[0],d[1],d[2]],true);pushHist()});
+const zs=v=>{$("#pz").value=v;$("#pw").style.width=v*100+"%"};$("#pz").oninput=e=>zs(+e.target.value);$("#zi").onclick=()=>zs(Math.min(6,+$("#pz").value+.5));$("#zo").onclick=()=>zs(Math.max(1,+$("#pz").value-.5));
+$("#phPal").onclick=()=>showPal("pal-photo",extract(pc));
+/* ---- studio ---- */
+const wc=$("#wheel"),wx=wc.getContext("2d");let hsv=[0,100,100];
+function drawWheel(){const R=120,img=wx.createImageData(240,240);for(let y=0;y<240;y++)for(let x=0;x<240;x++){const dx=x-R,dy=y-R,d=Math.hypot(dx,dy),i=(y*240+x)*4;if(d<=R){const h=(Math.atan2(dy,dx)*180/Math.PI+360)%360,c=hsv2r(h,d/R*100,hsv[2]);img.data.set([c[0],c[1],c[2],255],i)}}wx.putImageData(img,0,0);const a=hsv[0]*Math.PI/180,rr=hsv[1]/100*R;wx.beginPath();wx.arc(R+Math.cos(a)*rr,R+Math.sin(a)*rr,7,0,7);wx.lineWidth=2.5;wx.strokeStyle="#fff";wx.stroke();wx.lineWidth=1;wx.strokeStyle="#000";wx.beginPath();wx.arc(R+Math.cos(a)*rr,R+Math.sin(a)*rr,9,0,7);wx.stroke()}
+function syncStudio(skip){hsv=skip=="wheel"?hsv:r2hsv(cur);if(skip=="wheel"||skip=="v"){}else{}["r","g","b"].forEach((k,i)=>{if(skip!="s"+k){$("#s"+k).value=cur[i]}$("#s"+k+"n").textContent=cur[i]});$("#sv").value=hsv[2];$("#svn").textContent=Math.round(hsv[2]);if(skip!="hex"){$("#hexIn").value=r2h(cur);$("#hexIn").classList.remove("bad");$("#hexErr").textContent=""}drawWheel()}
+["r","g","b"].forEach((k,i)=>$("#s"+k).oninput=e=>{const c=[...cur];c[i]=+e.target.value;setColor(c,true);syncStudio("s"+k)});
+$("#sv").oninput=e=>{const v=+e.target.value;hsv[2]=v;setColor(hsv2r(hsv[0],hsv[1],v),true);syncStudio("wheel")};
+function wheelPick(e){const r=wc.getBoundingClientRect(),R=r.width/2,dx=e.clientX-r.left-R,dy=e.clientY-r.top-R,d=Math.min(Math.hypot(dx,dy),R);hsv[0]=(Math.atan2(dy,dx)*180/Math.PI+360)%360;hsv[1]=d/R*100;setColor(hsv2r(hsv[0],hsv[1],hsv[2]),true);syncStudio("wheel")}
+let dr=false;wc.onpointerdown=e=>{dr=true;wc.setPointerCapture(e.pointerId);wheelPick(e)};wc.onpointermove=e=>{if(dr)wheelPick(e)};wc.onpointerup=()=>dr=false;
+$("#hexIn").oninput=e=>{const v=e.target.value.trim();if(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v)){setColor(h2r(v),true);$("#hexErr").textContent="";e.target.classList.remove("bad");syncStudio("hex")}else{e.target.classList.toggle("bad",v!=="");$("#hexErr").textContent=v?t("badHex"):""}};
+/* ---- saved ---- */
+let tab="fav";$$("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;if(tab!="fav")editId=null;renderList();upd(true)});
+function pick(hex,id){cur=h2r(hex);editId=id||null;const f=id&&fav.find(x=>x.id==id);$("#nmIn").value=f?f.name||"":"";upd(true);window.scrollTo(0,0)}
+function renderList(){$$("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab==tab));$("#slot-saved").hidden=tab=="pals";const L=$("#list");let h="";
+if(tab=="fav")h=fav.map(f=>`<div class="li" data-f="${f.id}"><i style="background:${f.hex}"></i><div><b>${f.name||nearest(h2r(f.hex))}</b><small>${f.hex}</small></div><button data-copy="${f.hex}">${t("copy")}</button></div>`).join("");
+if(tab=="hist")h=hist.map(x=>`<div class="li" data-h="${x}"><i style="background:${x}"></i><div><b>${x}</b><small>${nearest(h2r(x))}</small></div><button data-copy="${x}">${t("copy")}</button></div>`).join("");
+if(tab=="pals")h=pals.map(p=>`<div data-p="${p.id}">${chips(p.colors)}<div class="bar"><button data-dp="${p.id}">${t("del")}</button></div></div>`).join("");
+L.innerHTML=h||`<span class="note">${t("empty")}</span>`;
+$$("[data-f]").forEach(e=>e.onclick=ev=>{if(!ev.target.closest("button")){const f=fav.find(x=>x.id==e.dataset.f);pick(f.hex,f.id)}});
+$$("[data-h]").forEach(e=>e.onclick=ev=>{if(!ev.target.closest("button"))pick(e.dataset.h)});
+$$("[data-dp]").forEach(b=>b.onclick=()=>{pals=pals.filter(p=>p.id!=b.dataset.dp);S.set("pals",pals);renderList()})}
+/* ---- boot ---- */
+applyTheme();applyLang();route();
+</script>
+</body>
+</html>
